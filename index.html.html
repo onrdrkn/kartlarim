@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kredi Kartı Kampanya Hesaplayıcı</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+  <!-- Üst Menü -->
+  <header class="bg-slate-900 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-bold">Kart Kampanya Asistanı</h1>
+        <p class="text-xs text-slate-400">Garanti • Axess • VakıfBank • TEB • Halkbank • Enpara</p>
+      </div>
+      <div class="flex items-center gap-3 text-xs">
+        <span id="durum-etiketi" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-full text-emerald-400">
+          Dönem Yükleniyor...
+        </span>
+        <button onclick="verileriCek()" class="bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded-lg font-medium transition">
+          Yenile
+        </button>
+        <button onclick="ayarAcKapat()" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg font-medium transition">
+          JSON Linki Ayarla
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- JSON Link Ayar Kutusu -->
+  <div id="ayar-kutusu" class="hidden bg-amber-50 border-b border-amber-200">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center gap-3">
+      <input id="json-url-input" type="text" placeholder="https://raw.githubusercontent.com/.../kampanyalar.json"
+        class="w-full flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" />
+      <button onclick="urlKaydet()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">
+        Kaydet ve Çek
+      </button>
+    </div>
+  </div>
+
+  <!-- Ana İçerik -->
+  <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Sol: Harcama Girişi -->
+    <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 h-fit">
+      <h2 class="text-lg font-bold mb-1">Aylık Harcama Planın (TL)</h2>
+      <p class="text-xs text-slate-500 mb-4">Kategorilere tahmini harcamanı yaz, en karlı kartı bulalım.</p>
+
+      <div class="space-y-3" id="harcama-formu">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Market & Gıda</label>
+          <input type="number" data-kat="Market" value="15000" oninput="hesapla()"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Akaryakıt & Şarj</label>
+          <input type="number" data-kat="Akaryakıt" value="7000" oninput="hesapla()"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">E-Ticaret & Elektronik</label>
+          <input type="number" data-kat="E-Ticaret" value="8000" oninput="hesapla()"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Giyim & Mağaza</label>
+          <input type="number" data-kat="Giyim" value="5000" oninput="hesapla()"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Fatura & Dijital Platform</label>
+          <input type="number" data-kat="Fatura" value="1000" oninput="hesapla()"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-blue-500" />
+        </div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-slate-100 flex justify-between items-center">
+        <span class="text-sm font-semibold text-slate-600">Toplam Tahmini Kazanç:</span>
+        <span id="toplam-kazanc" class="text-xl font-bold text-emerald-600">0 TL</span>
+      </div>
+    </section>
+
+    <!-- Sağ: Sonuçlar ve Kart Önerileri -->
+    <section class="lg:col-span-2 space-y-4">
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold mb-3">Kategori Bazlı En Karlı Kartlar</h2>
+        <div id="sonuc-listesi" class="space-y-3">
+          <!-- Sonuçlar buraya gelecek -->
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold mb-2">Yüklü Tüm Kampanyalar</h2>
+        <div id="tum-kampanyalar" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+          <!-- Tüm kampanyalar buraya gelecek -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    let kampanyaVerisi = {
+      donem: "Yerel Veri",
+      sonGuncelleme: "-",
+      kampanyalar: []
+    };
+
+    const varsayilanUrl = "./kampanyalar.json";
+
+    function ayarAcKapat() {
+      const kutu = document.getElementById("ayar-kutusu");
+      kutu.classList.toggle("hidden");
+      document.getElementById("json-url-input").value = localStorage.getItem("kampanya_json_url") || "";
+    }
+
+    function urlKaydet() {
+      const url = document.getElementById("json-url-input").value.trim();
+      if (url) {
+        localStorage.setItem("kampanya_json_url", url);
+      } else {
+        localStorage.removeItem("kampanya_json_url");
+      }
+      ayarAcKapat();
+      verileriCek();
+    }
+
+    async function verileriCek() {
+      const kayitliUrl = localStorage.getItem("kampanya_json_url") || varsayilanUrl;
+      const etiket = document.getElementById("durum-etiketi");
+      etiket.textContent = "Güncelleniyor...";
+
+      try {
+        const ayirac = kayitliUrl.includes("?") ? "&" : "?";
+        const yanit = await fetch(`${kayitliUrl}${ayirac}t=${Date.now()}`);
+        if (!yanit.ok) throw new Error("Dosya okunamadı");
+        const veri = await yanit.json();
+        kampanyaVerisi = veri;
+        localStorage.setItem("yedek_kampanya_verisi", JSON.stringify(veri));
+        etiket.textContent = `${veri.donem} • Son Güncelleme: ${new Date(veri.sonGuncelleme).toLocaleDateString("tr-TR")}`;
+      } catch (e) {
+        const yedek = localStorage.getItem("yedek_kampanya_verisi");
+        if (yedek) {
+          kampanyaVerisi = JSON.parse(yedek);
+          etiket.textContent = `${kampanyaVerisi.donem} (Çevrimdışı Yedek)`;
+        } else {
+          etiket.textContent = "JSON Bağlantısı Bekleniyor";
+        }
+      }
+      hesapla();
+    }
+
+    function odulHesapla(kampanya, harcama) {
+      if (harcama < kampanya.altLimit) return 0;
+      if (kampanya.tip === "sabit") {
+        return Math.min(kampanya.oranVeyaTutar, kampanya.ustLimit);
+      } else {
+        const tutar = (harcama * kampanya.oranVeyaTutar) / 100;
+        return Math.min(tutar, kampanya.ustLimit);
+      }
+    }
+
+    function hesapla() {
+      const inputlar = document.querySelectorAll("#harcama-formu input");
+      const sonucAlani = document.getElementById("sonuc-listesi");
+      sonucAlani.innerHTML = "";
+      let toplam = 0;
+
+      inputlar.forEach(inp => {
+        const kategori = inp.dataset.kat;
+        const harcama = Number(inp.value) || 0;
+        const uygunlar = kampanyaVerisi.kampanyalar
+          .filter(k => k.kategori === kategori)
+          .map(k => ({ ...k, kazanc: odulHesapla(k, harcama) }))
+          .sort((a, b) => b.kazanc - a.kazanc);
+
+        const enIyi = uygunlar[0];
+
+        if (enIyi && enIyi.kazanc > 0) {
+          toplam += enIyi.kazanc;
+          sonucAlani.innerHTML += `
+            <div class="p-3.5 rounded-lg border border-emerald-200 bg-emerald-50/60 flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">${kategori}</span>
+                <div class="font-bold text-slate-900">${enIyi.banka} (${enIyi.kart}) — <span class="text-emerald-600">+${enIyi.kazanc} TL Kazanç</span></div>
+                <div class="text-xs text-slate-600">${enIyi.baslik} • <b>${enIyi.uygulama}</b> uygulamasından katıl</div>
+              </div>
+              <div class="text-right text-xs text-slate-500">
+                Harcama: ${harcama.toLocaleString("tr-TR")} TL
+              </div>
+            </div>
+          `;
+        } else {
+          sonucAlani.innerHTML += `
+            <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50 flex justify-between items-center">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">${kategori}</span>
+                <div class="text-sm text-slate-600">Bu tutar için aktif kazanç sağlayan kampanya bulunamadı.</div>
+              </div>
+              <div class="text-xs text-slate-400">Harcama: ${harcama.toLocaleString("tr-TR")} TL</div>
+            </div>
+          `;
+        }
+      });
+
+      document.getElementById("toplam-kazanc").textContent = `${toplam.toLocaleString("tr-TR")} TL`;
+
+      const tumAlani = document.getElementById("tum-kampanyalar");
+      tumAlani.innerHTML = kampanyaVerisi.kampanyalar.map(k => `
+        <div class="p-3 border border-slate-200 rounded-lg">
+          <div class="flex justify-between font-bold text-slate-800">
+            <span>${k.banka} - ${k.kategori}</span>
+            <span class="text-blue-600">${k.uygulama}</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1">${k.baslik}</p>
+          <p class="text-[11px] text-slate-400 mt-1">Alt Limit: ${k.altLimit} TL | Maks. Ödül: ${k.ustLimit} TL</p>
+        </div>
+      `).join("");
+    }
+
+    verileriCek();
+  </script>
+</body>
+</html>

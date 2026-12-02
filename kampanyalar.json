@@ -1,0 +1,84 @@
+{
+  "sonGuncelleme": "2026-12-02T12:00:00Z",
+  "donem": "Aralık 2026",
+  "kampanyalar": [
+    {
+      "id": "garanti-market-1",
+      "banka": "Garanti",
+      "kart": "Bonus",
+      "kategori": "Market",
+      "baslik": "Market Alışverişlerine 750 TL Bonus",
+      "tip": "sabit",
+      "altLimit": 10000,
+      "oranVeyaTutar": 750,
+      "ustLimit": 750,
+      "uygulama": "BonusFlaş",
+      "bitisTarihi": "2026-12-31"
+    },
+    {
+      "id": "halkbank-market-1",
+      "banka": "Halkbank",
+      "kart": "Paraf",
+      "kategori": "Market",
+      "baslik": "Toplam 30.000 TL Market Harcamasına 1.000 TL ParafPara",
+      "tip": "sabit",
+      "altLimit": 30000,
+      "oranVeyaTutar": 1000,
+      "ustLimit": 1000,
+      "uygulama": "Paraf Mobil",
+      "bitisTarihi": "2026-12-31"
+    },
+    {
+      "id": "vakifbank-akaryakit-1",
+      "banka": "VakıfBank",
+      "kart": "World",
+      "kategori": "Akaryakıt",
+      "baslik": "Akaryakıt Harcamalarına 500 TL Worldpuan",
+      "tip": "sabit",
+      "altLimit": 6000,
+      "oranVeyaTutar": 500,
+      "ustLimit": 500,
+      "uygulama": "Cepte Kazan",
+      "bitisTarihi": "2026-12-31"
+    },
+    {
+      "id": "axess-eticaret-1",
+      "banka": "Axess",
+      "kart": "Axess",
+      "kategori": "E-Ticaret",
+      "baslik": "Online Alışverişlerde %10 Chip-para",
+      "tip": "yuzde",
+      "altLimit": 2000,
+      "oranVeyaTutar": 10,
+      "ustLimit": 1000,
+      "uygulama": "Juzdan",
+      "bitisTarihi": "2026-12-31"
+    },
+    {
+      "id": "teb-giyim-1",
+      "banka": "TEB",
+      "kart": "Bonus",
+      "kategori": "Giyim",
+      "baslik": "Giyim Harcamalarına 400 TL Bonus",
+      "tip": "sabit",
+      "altLimit": 5000,
+      "oranVeyaTutar": 400,
+      "ustLimit": 400,
+      "uygulama": "CEPTETEB",
+      "bitisTarihi": "2026-12-31"
+    },
+    {
+      "id": "enpara-fatura-1",
+      "banka": "Enpara",
+      "kart": "Enpara Kredi Kartı",
+      "kategori": "Fatura",
+      "baslik": "Dijital Platform ve Fatura İadesi %50",
+      "tip": "yuzde",
+      "altLimit": 100,
+      "oranVeyaTutar": 50,
+      "ustLimit": 250,
+      "uygulama": "Enpara Cep",
+      "bitisTarihi": "2026-12-31"
+    }
+  ]
+}
